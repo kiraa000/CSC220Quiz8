@@ -1,0 +1,44 @@
+from collections import defaultdict, deque
+
+class Solution:
+    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> list:
+        """
+        We want to return an ordering of courses so that
+        every course is taken after all of its prerequisites.
+        If that is impossible, we return an empty list.
+        """
+
+    
+        graph = defaultdict(list)
+
+        in_degree = [0] * numCourses
+
+        for a, b in prerequisites:
+            # Add an edge from b to a in the graph
+            graph[b].append(a)
+            # Course a has one more prerequisite
+            in_degree[a] += 1
+
+
+        zero_in_degree = deque(
+            [i for i in range(numCourses) if in_degree[i] == 0]
+        )
+
+       
+        order = []
+
+        
+        while zero_in_degree:
+        
+            course = zero_in_degree.popleft()
+
+            order.append(course)
+            for neighbor in graph[course]:
+                in_degree[neighbor] -= 1
+                if in_degree[neighbor] == 0:
+                    zero_in_degree.append(neighbor)
+
+        if len(order) == numCourses:
+            return order
+        else:
+            return []
